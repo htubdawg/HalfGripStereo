@@ -83,6 +83,34 @@ namespace HalfGripStereo
 			{
 				Go(GameSong() ?? RunState.ActiveMapMusic);
 			}
+			else if (tm != null && !chosen)
+			{
+				Expect(tm);
+			}
+		}
+
+		/// <summary>
+		/// Before the countdown, the disc of the song the game will pick goes in at once (silent until the countdown ends), so the display
+		/// shows it from the start: a tutorial's fixed song, or the map's (drawn when the race was chosen, Neon 2 included). A race with
+		/// neither gets a random race song only when the countdown ends (TrackManager.PickRaceSong), so its disc waits for <see cref="Go"/>.
+		/// </summary>
+		private void Expect(TrackManager tm)
+		{
+			try
+			{
+				AudioClip clip = !string.IsNullOrEmpty(tm.song) ? Resources.Load<AudioClip>(tm.song) : RunState.ActiveMapMusic;
+				int i = Discs.IndexOf(clip);
+				if (i >= 0 && i != disc)
+				{
+					disc = i;
+					position = 0f;
+				}
+				Mod.Info("Stereo: before the countdown, " + (clip != null ? "the race's song '" + clip.name + "', disc " + (disc + 1) : "no song known yet (a random race song)"));
+			}
+			catch (Exception e)
+			{
+				Mod.Log.LogWarning("Stereo: could not tell the race's song before the countdown: " + e.Message);
+			}
 		}
 
 		private void OnDestroy()
