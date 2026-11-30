@@ -1,6 +1,6 @@
 # Car Stereo
 
-**Version 0.3.0** for Half Grip 0.419, a [HalfGripTools](https://github.com/4l3x4nd3r0/HalfGripTools) mod (1.0.6 or newer).
+**Version 0.3.1** for Half Grip 0.419, a [HalfGripTools](https://github.com/4l3x4nd3r0/HalfGripTools) mod (1.0.6 or newer).
 
 A CD stereo built into your car's cockpit. It sits left of the steering wheel, and a CD wallet hangs on the sun visor with one disc for
 each song of the game's soundtrack plus one disc, **MY**, that plays your own songs from a folder on your computer. You work it with
@@ -24,7 +24,8 @@ the cockpit hand and the mouse wheel.
   way. Dropping a new disc in swaps it for the one playing.
 
 The stereo replaces the race music. Until you pick a disc it plays the song the game would have played, so the race sounds as it
-always did. Once you pick a disc it stays in from race to race (until you quit the game).
+always did. Your own disc (MY) stays in from race to race (until you quit the game), carrying on with its songs; with a soundtrack
+disc in, or none, the next race starts with that track's own song.
 
 The soundtrack discs are Forest, Neon, Neon 2 (Tokyo's second song), Factory, Stadion and Winter, found in the game itself. Nothing
 is copied into the mod.

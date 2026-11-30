@@ -35,7 +35,7 @@ next session has, so after **every** step that changes the state of things, this
 |---|---|
 | `Mod.cs` | Config (live re-read for placement), patches, the persistent `Fitter` object |
 | `Fitter.cs` | Twice a second: no stereo yet and a cockpit (`NSteeringWheel`'s parent, `CarInterior`) → adds a `Stereo` object with `Deck` + `StereoDash`. Skips scenes whose `TrackManager.playRaceMusic` is false (menu background race, credits) |
-| `Deck.cs` | Playback and the session's state (static: disc, chosen, pause, track, position; no power since 0.3.0): one `AudioSource` on the Music mixer group; soundtrack discs loop their song, next/prev change disc; MY loads each song off the disk (`UnityWebRequestMultimedia`, streamed), next/prev change song, wrapping within MY; previous more than 3 s in restarts the song (every disc); the display's lines |
+| `Deck.cs` | Playback and the session's state (static: disc, chosen, pause, track, position; no power since 0.3.0); a new race (`NewRace`: another scene loaded since the last race's) lets go of a chosen soundtrack disc or empty slot (the track's song goes in, unpaused, from its start), MY stays; a reload of the same race scene keeps all; not chosen, the disc of the song the game will pick goes in at `Awake` (`Expect`: the scene's `song` or `RunState.ActiveMapMusic`, silent till the countdown; a random race song waits for `Go`): one `AudioSource` on the Music mixer group; soundtrack discs loop their song, next/prev change disc; MY loads each song off the disk (`UnityWebRequestMultimedia`, streamed), next/prev change song, wrapping within MY; previous more than 3 s in restarts the song (every disc); the display's lines |
 | `Discs.cs` | The discs: the game's songs gathered from `Resources.Load` (race songs), every `MapDefinition.musicTrack/altMusicTrack` and loaded clips named `* OST`, at each scene load until all `Known` are found; duplicates (same samples) merged into one disc with aliases, logged; the MY folder (made at mod load, and again if `Music.Folder` names another) |
 | `RaceMusicPatch.cs` | Prefix on `TrackManager.PlayRaceMusic`: with a stereo, the game's pick (`PickRaceSong`, private) goes to `Deck.Go` and the game's song is not started |
 | `StereoDash.cs` | Builds the head unit (right edge 0.15 left of the wheel's sprite rim, then moved left until the right knob's box is 0.15 clear of the wheel's grab circle, `KnobOverlap`; centre 0.5 above the wheel's, at the wheel's depth), drawn on its `Face` (the vanishing point = where the cockpit camera's middle ray meets the wheel's plane, `Vanish`, sets the right side's lean), and the visor (camera viewport point `Visor.ScreenX/Y` projected onto the wheel's plane); sprites pivot bottom left; the unit object at the face canvas's bottom left, everything placed in canvas pixels; cockpit pixel = median over cockpit sprites (fallback 0.05); lit casing = own copy of the wheel's material with `_BaseMap` set; the display unlit at 2x; the two knobs = `StereoButton` (`Clickable`, left click only) on `InteriorSquareCollider`s at `sortingLayer` -100, 0.1 in front; `Scroll`: the mouse wheel while `Grabber.Hovered` is a knob's collider, one step per frame it moves (volume / `Deck.Skip`); no target on the casing (no right click); the wallet's hovered sleeve (`Grabber.Hovered` among `sleeveTargets`) drawn popped; the loose discs (`Loose`: sleeve → hand → slot / visor / fall → sleeve; `sticking` = disc half out of the slot, static) |
@@ -92,6 +92,7 @@ next session has, so after **every** step that changes the state of things, this
 - **Gamepad d-pad in a race** (`GamepadRunner.ReadLook`): left/right = look keys Q/E (and 1/3 on press), up = C (outside camera, drone
   upgrade), down = look over the shoulder. All taken; the stereo has no gamepad controls (owner: skip for now, README says so).
 - **Speedrun mode does not let you use mods** (owner): no mid-race unload to handle; `ctx.OnUnload` only tidies up.
+- **No restart in the game** (0.419): quitting a race goes to the results (`PauseController.QuitRace`); only the dev console's `restartrace` (`DevCommands.RestartRace`) reloads the race scene (`SceneManager.LoadScene` of the same name, nothing in between). No additive scene loads.
 - `MountSlot.ScriptOnly` puts an item's interior on the passive mount without occupying it (not used now; noted from the item idea).
 
 ## Owner's wishes
@@ -130,6 +131,8 @@ next session has, so after **every** step that changes the state of things, this
   decide, never raise points that aren't asked about.
 - After the 0.3.0 build: **`Stereo.OffsetX` default 0.4** (owner's value; migration 3 moves an untouched 0 to 0.4); the disc pops out
   **further**, as a setting (`Visor.PopOut`), default **12** (owner, after trying 8). The wallet's size stays as it is: never widen it for the pop-out.
+- **0.3.1 wish** (2026-11-30): only **MY** carries on from race to race; a soundtrack disc or an **empty slot** gives way to the next
+  track's own song. A **restart** of the same race keeps whatever was in.
 
 ## Checking changes
 
@@ -205,4 +208,11 @@ build once against the refs).
   `CD2 / NEON` on the display, clear of the wheel, the wallet on the visor; the owner made it the README's picture (`docs/screenshot.jpg`,
   converted from their webp), so the 0.3.0 look and the `OffsetX` 0.4 place are accepted. New PR for it from `main`
   (branch `claude/zen-ptolemy-tarels` restarted on `origin/main`).
-- **Next step:** the owner merges the screenshot PR and runs the Release workflow for v0.3.0.
+- **v0.3.0 released** (tag exists).
+- **0.3.1** (PR #7 on `claude/lucid-newton-icduwy`): the 0.3.1 wish built in `Deck.NewRace` (called in `Awake`, before `Go`) and
+  `Deck.OnSceneLoaded` (hooked in `Mod.Load`). Checked: `tools/check.sh` (HalfGripTools 1.0.6 from source, refs 0.419): compiles, no
+  warnings. **Untested in game:** log lines `a new race; ...`, `the player's own disc stays in`, `the race restarted` (dev console
+  `restartrace`). 
+  Then (owner: "go ahead") the track's disc goes in as soon as the stereo is in the car (`Deck.Expect`), not at the countdown; log
+  `before the countdown, the race's song`. Only a race with no song of its own (none in 0.419) waits for the countdown.
+- **Next step:** the owner tests 0.3.1 and merges PR #7, then runs the Release workflow for v0.3.1.
