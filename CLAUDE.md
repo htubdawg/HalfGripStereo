@@ -209,10 +209,10 @@ build once against the refs).
   converted from their webp), so the 0.3.0 look and the `OffsetX` 0.4 place are accepted. New PR for it from `main`
   (branch `claude/zen-ptolemy-tarels` restarted on `origin/main`).
 - **v0.3.0 released** (tag exists).
-- **0.3.1** (branch `claude/lucid-newton-icduwy`): the 0.3.1 wish built in `Deck.NewRace` (called in `Awake`, before `Go`) and
+- **0.3.1** (PR #7 on `claude/lucid-newton-icduwy`): the 0.3.1 wish built in `Deck.NewRace` (called in `Awake`, before `Go`) and
   `Deck.OnSceneLoaded` (hooked in `Mod.Load`). Checked: `tools/check.sh` (HalfGripTools 1.0.6 from source, refs 0.419): compiles, no
   warnings. **Untested in game:** log lines `a new race; ...`, `the player's own disc stays in`, `the race restarted` (dev console
   `restartrace`). 
   Then (owner: "go ahead") the track's disc goes in as soon as the stereo is in the car (`Deck.Expect`), not at the countdown; log
   `before the countdown, the race's song`. Only a race with no song of its own (none in 0.419) waits for the countdown.
-- **Next step:** the owner tests 0.3.1; then a PR and the Release workflow.
+- **Next step:** the owner tests 0.3.1 and merges PR #7, then runs the Release workflow for v0.3.1.
